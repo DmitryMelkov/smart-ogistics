@@ -4,7 +4,7 @@ SPA для работы с грузовыми аукционами (тестов
 
 ## Команды
 
-- `npm run dev` — Vite dev server (+ MSW в DEV).
+- `npm run dev` — Vite dev server.
 - `npm run build` — `tsc -b && vite build`; запускать после frontend-изменений.
 - `npm run test` / `npm run test:run` — Vitest.
 - `npm run lint` / `npm run lint:fix` — ESLint.
@@ -32,7 +32,7 @@ SPA для работы с грузовыми аукционами (тестов
 - `src/entities` — домен: auction, bet, city
 - `src/shared` — ui, api, lib, config, theme, msw
 
-Импорты: alias `@/` → `src/`. Соблюдать направление зависимостей FSD (выше → ниже, не наоборот).
+Импорты: FSD-алиасы `@app` / `@pages` / `@widgets` / `@features` / `@entities` / `@shared`. Соблюдать направление зависимостей FSD (выше → ниже, не наоборот).
 
 ## Маршруты (цель)
 
@@ -65,7 +65,7 @@ Backend не пишем. MSW-store должен реально менять со
 - Prefetch детальной страницы по intent/hover.
 - UI: loading / skeleton / empty / error обязательны; desktop + mobile.
 - После успеха/ошибки ставки — toast (notistack).
-- Документы сдачи: README (запуск + сценарии проверки), `AI_USAGE.md`.
+- Документы сдачи: README (запуск + сценарии проверки), `AI_USAGE.md` — вести с первого дня, обновлять после этапов.
 
 ## Frontend Baseline v2026-06-11
 

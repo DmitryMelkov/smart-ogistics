@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath, URL } from 'node:url';
 
+const src = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
+
 export default defineConfig({
   test: {
     environment: 'jsdom',
@@ -10,7 +12,12 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@app': src('app'),
+      '@pages': src('pages'),
+      '@widgets': src('widgets'),
+      '@features': src('features'),
+      '@entities': src('entities'),
+      '@shared': src('shared'),
     },
   },
 });

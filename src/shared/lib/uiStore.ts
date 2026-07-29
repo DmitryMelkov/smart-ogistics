@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { ThemeMode } from '@/shared/theme/muiTheme';
+import type { ThemeMode } from '@shared/theme/muiTheme';
 
 type UiState = {
   themeMode: ThemeMode;

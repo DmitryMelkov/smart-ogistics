@@ -13,15 +13,10 @@ npm install
 npm run dev
 ```
 
-Сборка:
+Сборка и проверки:
 
 ```bash
 npm run build
-```
-
-Проверки:
-
-```bash
 npm run lint
 npm run format
 npm run test:run
@@ -31,10 +26,34 @@ npm run test:run
 
 Feature-Sliced Design: `app` / `pages` / `widgets` / `features` / `entities` / `shared`.
 
-Подробности для агентов и конвенции — в [`AGENTS.md`](./AGENTS.md).
+Конвенции — [`AGENTS.md`](./AGENTS.md). Использование AI — [`AI_USAGE.md`](./AI_USAGE.md).
 
-## Статус
+## Маршруты
 
-Сейчас: пустой каркас (theme, router, query, zustand UI-store, tooling).
+| Путь                          | Назначение                       |
+| ----------------------------- | -------------------------------- |
+| `/`                           | Список аукционов + фильтры в URL |
+| `/auctions/$auctionUuid`      | Детальная карточка               |
+| `/auctions/$auctionUuid/bets` | История ставок                   |
+| `/auctions/$auctionUuid/bet`  | Форма ставки                     |
 
-Дальше: OpenAPI-контракты, MSW-моки, список/деталка/ставки.
+## Проверка
+
+Способ: локальный `npm run dev` + ручной smoke; автопроверки — `build` / `lint` / `test:run`.
+
+### Что проверено
+
+- [x] Установка и локальный запуск
+- [x] Production build / lint / unit-тесты
+- [x] Список: loading skeleton, empty, фильтры → URL, пагинация
+- [x] Prefetch деталки по hover карточки
+- [x] Деталка: секции, hide contacts/history flags на демо-данных
+- [x] Ставки: таблица / empty / hide_bets_history
+- [x] Форма ставки: Zod validation, toast, обновление мок-данных
+- [x] Переключение light/dark темы
+
+### Ограничения
+
+- Нет официального `openapi.auctions.v0.json` — модели черновые
+- Вместо MSW пока in-memory `mockDb` (под замену на MSW handlers)
+- Полный multi-select `statuses` в UI ещё не выведен отдельным контролом
