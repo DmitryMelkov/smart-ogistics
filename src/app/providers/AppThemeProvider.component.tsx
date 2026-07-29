@@ -4,8 +4,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { SnackbarProvider } from 'notistack';
 import { useMemo, type PropsWithChildren } from 'react';
 
-import { useUiStore } from '@/shared/lib/uiStore';
-import { createMuiTheme } from '@/shared/theme/muiTheme';
+import { useUiStore } from '@shared/lib/uiStore';
+import { createMuiTheme } from '@shared/theme/muiTheme';
 
 import 'dayjs/locale/ru';
 

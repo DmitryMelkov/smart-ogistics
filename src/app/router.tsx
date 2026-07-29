@@ -1,18 +1,45 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
 
-import { HomePage } from '@/pages/home/HomePage.component';
+import { AppShell } from '@app/layout/AppShell.component';
+import { AuctionBetsPage } from '@pages/auction-bets/AuctionBetsPage.component';
+import { AuctionDetailsPage } from '@pages/auction-details/AuctionDetailsPage.component';
+import { AuctionPlaceBetPage } from '@pages/auction-place-bet/AuctionPlaceBetPage.component';
+import { AuctionsListPage } from '@pages/auctions-list/AuctionsListPage.component';
 
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  component: AppShell,
 });
 
-const indexRoute = createRoute({
+const auctionsListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: HomePage,
+  component: AuctionsListPage,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute]);
+const auctionDetailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auctions/$auctionUuid',
+  component: AuctionDetailsPage,
+});
+
+const auctionBetsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auctions/$auctionUuid/bets',
+  component: AuctionBetsPage,
+});
+
+const auctionPlaceBetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auctions/$auctionUuid/bet',
+  component: AuctionPlaceBetPage,
+});
+
+const routeTree = rootRoute.addChildren([
+  auctionsListRoute,
+  auctionDetailsRoute,
+  auctionBetsRoute,
+  auctionPlaceBetRoute,
+]);
 
 export const router = createRouter({
   routeTree,

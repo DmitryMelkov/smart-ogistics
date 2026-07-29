@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
-import { APP_COLORS } from '@/shared/theme/colors';
+import { APP_COLORS } from '@shared/theme/colors';
 
 import '@fontsource/inter/300.css';
 import '@fontsource/inter/400.css';
