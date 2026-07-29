@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
 
 import { AppShell } from '@app/layout/AppShell.component';
+import { parseAuctionListSearch } from '@features/auction-filters/model/searchParamsSchema';
 import { AuctionBetsPage } from '@pages/auction-bets/AuctionBetsPage.component';
 import { AuctionDetailsPage } from '@pages/auction-details/AuctionDetailsPage.component';
 import { AuctionPlaceBetPage } from '@pages/auction-place-bet/AuctionPlaceBetPage.component';
@@ -13,6 +14,7 @@ const rootRoute = createRootRoute({
 const auctionsListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  validateSearch: (search) => parseAuctionListSearch(search),
   component: AuctionsListPage,
 });
 

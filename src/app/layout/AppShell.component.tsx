@@ -1,18 +1,12 @@
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
-import {
-  AppBar,
-  Box,
-  Container,
-  IconButton,
-  Link as MuiLink,
-  Toolbar,
-  Typography,
-} from '@mui/material';
-import { Link, Outlet } from '@tanstack/react-router';
+import { AppBar, Box, Container, IconButton, Toolbar, Typography } from '@mui/material';
+import { Outlet } from '@tanstack/react-router';
 
+import { AUCTION_LIST_SEARCH_DEFAULTS } from '@features/auction-filters/model/searchParamsSchema';
 import { APP_NAME } from '@shared/config';
 import { useUiStore } from '@shared/lib/uiStore';
+import { RouterLink } from '@shared/ui/RouterLink.component';
 
 export const AppShell = () => {
   const themeMode = useUiStore((state) => state.themeMode);
@@ -29,11 +23,16 @@ export const AppShell = () => {
           }}
         >
           <Box flexGrow={1}>
-            <MuiLink component={Link} to="/" underline="none" color="inherit">
+            <RouterLink
+              to="/"
+              search={AUCTION_LIST_SEARCH_DEFAULTS}
+              underline="none"
+              color="inherit"
+            >
               <Typography variant="h6" component="span" fontWeight={700}>
                 {APP_NAME}
               </Typography>
-            </MuiLink>
+            </RouterLink>
           </Box>
           <IconButton
             aria-label="Переключить тему"

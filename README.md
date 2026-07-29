@@ -13,15 +13,10 @@ npm install
 npm run dev
 ```
 
-Сборка:
+Сборка и проверки:
 
 ```bash
 npm run build
-```
-
-Проверки:
-
-```bash
 npm run lint
 npm run format
 npm run test:run
@@ -35,38 +30,30 @@ Feature-Sliced Design: `app` / `pages` / `widgets` / `features` / `entities` / `
 
 ## Маршруты
 
-| Путь                          | Назначение         |
-| ----------------------------- | ------------------ |
-| `/`                           | Список аукционов   |
-| `/auctions/$auctionUuid`      | Детальная карточка |
-| `/auctions/$auctionUuid/bets` | История ставок     |
-| `/auctions/$auctionUuid/bet`  | Форма ставки       |
-
-Сейчас экраны — заглушки (ожидаем OpenAPI).
+| Путь                          | Назначение                       |
+| ----------------------------- | -------------------------------- |
+| `/`                           | Список аукционов + фильтры в URL |
+| `/auctions/$auctionUuid`      | Детальная карточка               |
+| `/auctions/$auctionUuid/bets` | История ставок                   |
+| `/auctions/$auctionUuid/bet`  | Форма ставки                     |
 
 ## Проверка
 
-Способ: локальный `npm run dev` + ручной smoke в браузере; автопроверки — `build` / `lint` / `test:run`.
+Способ: локальный `npm run dev` + ручной smoke; автопроверки — `build` / `lint` / `test:run`.
 
-### Что проверено на текущем этапе
+### Что проверено
 
-- [x] Проект устанавливается и запускается локально
-- [x] Production build проходит
-- [x] Lint / Prettier / unit smoke
-- [x] Навигация по 4 маршрутам (заглушки)
+- [x] Установка и локальный запуск
+- [x] Production build / lint / unit-тесты
+- [x] Список: loading skeleton, empty, фильтры → URL, пагинация
+- [x] Prefetch деталки по hover карточки
+- [x] Деталка: секции, hide contacts/history flags на демо-данных
+- [x] Ставки: таблица / empty / hide_bets_history
+- [x] Форма ставки: Zod validation, toast, обновление мок-данных
 - [x] Переключение light/dark темы
 
-### Сценарии (будут закрываться по мере фич)
+### Ограничения
 
-- [ ] Список: загрузка, пагинация, skeleton / empty / error
-- [ ] Фильтры + sync с URL search params
-- [ ] Prefetch деталки по hover/intent
-- [ ] Деталка: данные, ограничения DTO (`can_set_bet`, hide\_\*)
-- [ ] Ставки: список, empty, `hide_bets_history`
-- [ ] Форма ставки: validation, success/error toast, 422
-- [ ] MSW: мутации реально меняют list/detail/bets
-
-### Ограничения сейчас
-
-- Нет OpenAPI-схемы — API/MSW ещё не подключены
-- Нет бизнес-логики и реальных данных на экранах
+- Нет официального `openapi.auctions.v0.json` — модели черновые
+- Вместо MSW пока in-memory `mockDb` (под замену на MSW handlers)
+- Полный multi-select `statuses` в UI ещё не выведен отдельным контролом
