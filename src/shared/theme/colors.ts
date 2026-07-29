@@ -1,0 +1,18 @@
+export const APP_COLORS = {
+  accentBlue: '#1565C0',
+  white: '#FFFFFF',
+  black: '#000000',
+  textPrimary: '#1A1A1A',
+  textSecondary: '#5F6368',
+  textOnDark: '#FFFFFF',
+  textSecondaryOnDark: 'rgba(255, 255, 255, 0.7)',
+  backgroundDefault: '#F5F7FA',
+  backgroundPaper: '#FFFFFF',
+  backgroundDefaultDark: '#121212',
+  backgroundPaperDark: '#1E1E1E',
+  dividerLight: '#E0E3E7',
+  dividerDark: 'rgba(255, 255, 255, 0.12)',
+  successMain: '#2E7D32',
+  warningMain: '#ED6C02',
+  errorMain: '#D32F2F',
+} as const;
