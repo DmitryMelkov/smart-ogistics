@@ -8,19 +8,22 @@ import {
   Switch,
   TextField,
 } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useNavigate } from '@tanstack/react-router';
+import dayjs from 'dayjs';
 
-import { AUCTION_STATUS_LABELS, AUCTION_TYPE_LABELS } from '@entities/auction/lib/labels';
-import type { AuctionStatus, AuctionType } from '@entities/auction/model';
+import {
+  AUCTION_STATUS_LABELS,
+  AUCTION_TYPE_LABELS,
+  FILTERABLE_AUCTION_STATUSES,
+  FILTERABLE_AUCTION_TYPES,
+} from '@entities/auction/lib/labels';
 import { getCityNames } from '@entities/city/model';
 import type { AuctionListSearchParams } from '@features/auction-filters/model/searchParamsSchema';
 
 type AuctionFiltersProps = {
   value: AuctionListSearchParams;
 };
-
-const auctionStatuses = Object.keys(AUCTION_STATUS_LABELS) as AuctionStatus[];
-const auctionTypes = Object.keys(AUCTION_TYPE_LABELS) as AuctionType[];
 
 export const AuctionFilters = ({ value }: AuctionFiltersProps) => {
   const navigate = useNavigate({ from: '/' });
@@ -48,18 +51,20 @@ export const AuctionFilters = ({ value }: AuctionFiltersProps) => {
           }}
           sx={{ minWidth: 180 }}
         />
-        <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>Статус</InputLabel>
+        <FormControl size="small" sx={{ minWidth: 180 }}>
+          <InputLabel>Статус аукциона</InputLabel>
           <Select
-            label="Статус"
+            label="Статус аукциона"
             value={value.status ?? ''}
             onChange={(event) => {
               const next = event.target.value;
-              patchSearch({ status: next ? (next as AuctionStatus) : undefined });
+              patchSearch({
+                status: next ? (next as (typeof FILTERABLE_AUCTION_STATUSES)[number]) : undefined,
+              });
             }}
           >
             <MenuItem value="">Все</MenuItem>
-            {auctionStatuses.map((status) => (
+            {FILTERABLE_AUCTION_STATUSES.map((status) => (
               <MenuItem key={status} value={status}>
                 {AUCTION_STATUS_LABELS[status]}
               </MenuItem>
@@ -73,11 +78,13 @@ export const AuctionFilters = ({ value }: AuctionFiltersProps) => {
             value={value.auc_type ?? ''}
             onChange={(event) => {
               const next = event.target.value;
-              patchSearch({ auc_type: next ? (next as AuctionType) : undefined });
+              patchSearch({
+                auc_type: next ? (next as (typeof FILTERABLE_AUCTION_TYPES)[number]) : undefined,
+              });
             }}
           >
             <MenuItem value="">Все</MenuItem>
-            {auctionTypes.map((type) => (
+            {FILTERABLE_AUCTION_TYPES.map((type) => (
               <MenuItem key={type} value={type}>
                 {AUCTION_TYPE_LABELS[type]}
               </MenuItem>
@@ -121,24 +128,28 @@ export const AuctionFilters = ({ value }: AuctionFiltersProps) => {
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} useFlexGap flexWrap="wrap">
-        <TextField
+        <DatePicker
           label="Погрузка от"
-          type="date"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          value={value.load_date_from ?? ''}
-          onChange={(event) => {
-            patchSearch({ load_date_from: event.target.value || undefined });
+          value={value.load_date_from ? dayjs(value.load_date_from) : null}
+          onChange={(next) => {
+            patchSearch({
+              load_date_from: next?.isValid() ? next.format('YYYY-MM-DD') : undefined,
+            });
+          }}
+          slotProps={{
+            textField: { size: 'small', sx: { minWidth: 180 } },
           }}
         />
-        <TextField
+        <DatePicker
           label="Погрузка до"
-          type="date"
-          size="small"
-          InputLabelProps={{ shrink: true }}
-          value={value.load_date_to ?? ''}
-          onChange={(event) => {
-            patchSearch({ load_date_to: event.target.value || undefined });
+          value={value.load_date_to ? dayjs(value.load_date_to) : null}
+          onChange={(next) => {
+            patchSearch({
+              load_date_to: next?.isValid() ? next.format('YYYY-MM-DD') : undefined,
+            });
+          }}
+          slotProps={{
+            textField: { size: 'small', sx: { minWidth: 180 } },
           }}
         />
         <TextField

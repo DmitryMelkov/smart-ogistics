@@ -9,43 +9,61 @@
 - Черновик `AGENTS.md` и стартовая структура репозитория.
 - App shell и маршруты (список / деталка / ставки / форма ставки).
 - FSD-алиасы слоёв (`@app`, `@pages`, `@shared`, …).
-- UI без OpenAPI: фильтры в URL, список/карточка/деталка/ставки, форма ставки, in-memory mockDb.
-- Юнит-тесты: search params, filterAuctions, bet form schema.
+- Выравнивание под `openapi.auctions.v0.json`: DTO-типы, мапперы, MSW store/handlers, HTTP-клиент `/api/v1`.
+- UI: VAT-пары цен, toggle `all` на ставках, enum’ы OpenAPI, ключевые фильтры ТЗ.
+- Юнит-тесты: search params, filterAuctionList/toApiListRequest, bet form schema.
 
 ## Какие решения кандидат принял сам
 
 - Zustand вместо MobX — меньше церемоний для точечного UI-state (тема и т.п.).
-- MUI v7 как UI-kit: быстрый доступный интерфейс без самописной дизайн-системы.
-- Code-based TanStack Router вместо file-based plugin — проще стыковать с FSD (`pages` отдельно от конфига роутера).
-- Цвета только через `shared/theme/colors.ts`, theme лишь мапит токены в palette.
-- createLink для MUI вместо component={Link}
-- Не выдумывать openapi-схему: UI на mockDb до официального контракта.
-- Экраны собирать через тонкий page → widget, чтобы search/params не расползались по UI.
+- MUI v7 как UI-kit без макетов: общая палитра в `shared/theme/colors.ts` → маппинг в MUI `palette` (`muiTheme`); короткие правки через `sx` (до ~3 свойств), остальное — `styled` от theme-токенов (без сырых hex в компонентах).
+- Code-based TanStack Router + `createLink` для MUI — проще стыковать с FSD, без `component={Link}`-хаков.
+- Экраны через тонкий page → widget (orchestration отдельно от UI-блоков).
+- **Типы API вручную** по OpenAPI, без codegen — быстрее на тестовом объёме; риск рассинхрона со схемой принят осознанно.
+- **Плоский UI-контракт + mappers** (`snake_case`/nested DTO → `camelCase`); в компоненты не тащим сырой OpenAPI-shape.
+- **Тонкий `fetch`-клиент** (`shared/api/http.ts`) без axios — в ТЗ отдельного HTTP-клиента нет, хватает обёртки + TanStack Query.
+- **MSW только в DEV**; seed в форме полного контракта, UI использует нужное подмножество полей.
+- **`auctionUuid` = `main.order_uid`** (path format uuid в OpenAPI).
+- **Auth:** в ТЗ/OpenAPI для web нет сценария логина — MSW не отдаёт 401, считаем «уже авторизован».
+- **`setBet` 200:** схемы тела нет → ответ `{}`, UI делает toast + invalidate list/detail/bets.
+- **Фильтры:** только ключевые из ТЗ (`cargo_num`, status/statuses, `auc_type`, города, даты погрузки, `is_available`/`is_bidder`, цена); остальной `AuctionListRequest` не тащим в UI.
+- **Маппинг статусов:** UI-статус аукциона (строковый enum OpenAPI) → в request поле `statuses` как числовые коды 1–8. Поле OpenAPI `status` (торговый статус) в URL-фильтрах не дублируем — на карточке показываем `status_mobile`.
+- **Цены:** везде показываем пару «с НДС / без НДС».
+- **`GET .../bets?all`:** toggle «включая отменённые»; без `all` скрываем `is_rejected` / с `cancel_reason`.
+- **`hide_bets_history`:** в `BetListResponse` флага нет — читаем из detail; MSW при скрытии отдаёт пустой `bets`.
+- **Текущий пользователь в моке:** `CURRENT_ORGANIZATION_ID = 14` для пометки «моя ставка».
 
 ## Какие AI-предложения были отклонены
 
-- Тяжёлый Redux store «на вырост» при том, что ТЗ допускает точечный UI-state.
-- Старт MSW с пустым списком handlers на каркасе.
-- Глобальный CSS-reset при наличии MUI `CssBaseline`.
-- Хардкод dark-цветов прямо в `muiTheme` вместо токенов.
-- Общий alias `@/` вместо алиасов по слоям FSD.
-- Самостоятельно invent OpenAPI как финальный контракт.
+- Сразу codegen типов + UI-контролы на **весь** `AuctionListRequest` (десятки фильтров вне ТЗ).
+- Прокидывать nested OpenAPI DTO прямо в компоненты без UI-мапперов.
+- Тянуть axios / отдельный «SDK-клиент» при четырёх endpoint’ах и наличии тонкого `fetch`.
+- Полный OAuth/401 UX только потому что в схеме есть `401 Unauthorized`.
+- File-based TanStack Router plugin вместо code-based роутера под FSD `pages`.
+- Самостоятельно invent OpenAPI как финальный контракт до появления `openapi.auctions.v0.json`.
+- Раздуть таблицу ставок (sort/filter/virtualization/pagination), хотя в OpenAPI у bets только `all`.
 
 ## Какие места кандидат проверял особенно внимательно
 
-- Битые search params (`page=abc`, неверный `status`) — список не падает, есть fallback.
-- Ставка: min/max/step, блок формы при `can_set_bet=false`, toast на успех/ошибку.
-- После успешной ставки обновляются цена и «моя ставка» в списке и на деталке.
-- Аукцион с `hide_bets_history` / скрытыми контактами — empty state и ограничения на UI.
+- **Контракт list:** URL-фильтры → `toApiListRequest` → `POST /auctions/list` (в т.ч. `statuses` как коды, `per_page`); битые search params не валят страницу.
+- **Список → деталка:** prefetch по hover, `auctionUuid` = `order_uid`, loading/empty/error.
+- **Деталка / флаги DTO:** `can_set_bet`, `hide_bets_history`, `hide_points_address_and_contacts`, `no_view_cargo_price` — UI и CTA ведут себя соответственно (в т.ч. CRG-1003).
+- **Ставка end-to-end:** Zod min/max/step, блок формы при `can_set_bet=false`, toast success/422, MSW реально меняет store, после invalidate обновляются list + detail + bets.
+- **История ставок:** hide-empty, пометка «(я)» через `CURRENT_ORGANIZATION_ID`, toggle `all` (активные vs отменённые, CRG-1002).
+- **Цены:** пара с НДС / без НДС на карточке, деталке и в таблице ставок.
 
 ## Какие риски остались
 
-- Нет `openapi.auctions.v0.json` — типы/enum/поля mockDb могут разъехаться со схемой.
-- MSW handlers ещё не подключены (данные через in-memory mockDb).
-- multi-select `statuses` в UI упрощён (парсинг в URL есть, отдельный control — позже).
+- OpenAPI местами неоднозначен (`status` vs `statuses`, 200 setBet без body).
+- Нет E2E; MSW только в DEV.
+- Multi-select `statuses` в URL есть, отдельный control — упрощённо.
 
 ## Что бы кандидат улучшил при наличии ещё одного дня
 
-- Codegen типов из OpenAPI и полный MSW-store с мутациями.
-- E2E-smoke ключевых сценариев (список → деталка → ставка).
-- Более зрелый shell и mobile-фильтры (drawer / collapse).
+- E2E-smoke (список → деталка → ставка).
+- **Список:** держать фильтрацию и пагинацию строго на бэке (`POST /auctions/list` + `meta`); в UI — multi-select `statuses`, явный total/`last_page` из meta, сброс фильтров одной кнопкой.
+- **Ставки:** sort/filter/pagination/virtualization — тоже с бэка (в текущем OpenAPI у bets только `all`; нужны query-параметры в контракте).
+- **UI/UX фильтров:** на desktop свернуть «шумную» панель (collapse / «Ещё фильтры»), на mobile — drawer; не показывать все контролы сразу в два ряда.
+- **Карточки списка:** плотнее иерархия (меньше конкурирующих chips), на узких экранах CTA в одну колонку без наложений.
+- **Продакшен-полировка:** убрать отладочные подписи вроде «Данные через MSW…» и сырые флаги (`can_set_bet: да`) с деталки — оставить поведение, не debug-текст.
+- Подтверждение перед отправкой ставки + более явный empty/error copy без жаргона OpenAPI.

@@ -1,17 +1,10 @@
 import { setupWorker } from 'msw/browser';
 
-/**
- * MSW инфраструктура готова. Worker подключается в main.tsx,
- * когда появятся handlers по OpenAPI (сейчас не стартуем — пустой worker
- * даёт шум в консоли на document/navigation requests).
- */
-export const worker = setupWorker();
+import { auctionHandlers } from '@shared/api/msw/handlers';
+
+export const worker = setupWorker(...auctionHandlers);
 
 export const startMockWorker = async () => {
-  if (!import.meta.env.DEV) {
-    return;
-  }
-
   await worker.start({
     onUnhandledRequest: 'bypass',
     quiet: true,

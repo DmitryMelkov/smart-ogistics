@@ -1,15 +1,20 @@
 export type Bet = {
-  id: string;
+  id: number;
+  auctionId: number;
   auctionUuid: string;
   priceWithVat: number;
-  priceWithoutVat: number;
-  carrierName: string;
-  rank: number;
-  isWinner: boolean;
-  isCancelled: boolean;
-  cancelReason: string | null;
+  priceNoVat: number;
+  organizationName: string;
+  organizationId: number;
+  place: number | null;
+  isWin: boolean;
+  isRejected: boolean;
+  isCounter: boolean;
+  cancelReason: string;
   isMine: boolean;
   createdAt: string;
+  contactName: string;
+  contactPhone: string;
 };
 
 export type BetsResult = {

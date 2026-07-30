@@ -16,8 +16,8 @@ describe('parseAuctionListSearch', () => {
   it('parses known filters and ignores invalid values', () => {
     const parsed = parseAuctionListSearch({
       cargo_num: ' CRG-1 ',
-      status: 'active',
-      statuses: 'active,finished',
+      status: 'Auction',
+      statuses: 'Auction,Finished',
       auc_type: 'Down',
       is_available: 'true',
       price_from: '1000',
@@ -27,8 +27,8 @@ describe('parseAuctionListSearch', () => {
     });
 
     expect(parsed.cargo_num).toBe('CRG-1');
-    expect(parsed.status).toBe('active');
-    expect(parsed.statuses).toEqual(['active', 'finished']);
+    expect(parsed.status).toBe('Auction');
+    expect(parsed.statuses).toEqual(['Auction', 'Finished']);
     expect(parsed.auc_type).toBe('Down');
     expect(parsed.is_available).toBe(true);
     expect(parsed.price_from).toBe(1000);
@@ -37,7 +37,7 @@ describe('parseAuctionListSearch', () => {
   });
 
   it('ignores invalid enum values with safe fallbacks', () => {
-    const parsed = parseAuctionListSearch({ status: 'not-a-status', page: 'abc' });
+    const parsed = parseAuctionListSearch({ status: 'active', page: 'abc' });
     expect(parsed.page).toBe(1);
     expect(parsed.status).toBeUndefined();
   });

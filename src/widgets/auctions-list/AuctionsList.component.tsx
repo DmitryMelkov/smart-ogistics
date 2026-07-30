@@ -35,9 +35,7 @@ export const AuctionsListWidget = ({ search }: AuctionsListWidgetProps) => {
         <Typography variant="h4" component="h1" fontWeight={700}>
           Аукционы
         </Typography>
-        <Typography color="text.secondary">
-          Черновые данные до OpenAPI. Фильтры синхронизированы с URL.
-        </Typography>
+        <Typography color="text.secondary">Фильтры синхронизированы с адресом страницы.</Typography>
       </Stack>
 
       <AuctionFilters value={search} />

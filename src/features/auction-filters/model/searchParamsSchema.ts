@@ -1,7 +1,13 @@
 import { z } from 'zod';
 
-const auctionStatusSchema = z.enum(['draft', 'active', 'finished', 'cancelled', 'waiting']);
-const auctionTypeSchema = z.enum(['Request', 'Up', 'Down', 'FixPrice']);
+import {
+  FILTERABLE_AUCTION_STATUSES,
+  FILTERABLE_AUCTION_TYPES,
+} from '@entities/auction/lib/labels';
+import type { AuctionStatus, AuctionType } from '@entities/auction/model';
+
+const auctionStatusSchema = z.enum(FILTERABLE_AUCTION_STATUSES);
+const auctionTypeSchema = z.enum(FILTERABLE_AUCTION_TYPES);
 
 const optionalStatus = z.preprocess((value) => {
   if (value === undefined || value === null || value === '') {
@@ -57,12 +63,12 @@ const statusesSchema = z.preprocess((value) => {
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-}, z.array(auctionStatusSchema).optional());
+}, z.array(auctionStatusSchema).optional().catch(undefined));
 
 export const auctionListSearchSchema = z.object({
   cargo_num: optionalString,
   status: optionalStatus,
-  statuses: statusesSchema.catch(undefined),
+  statuses: statusesSchema,
   auc_type: optionalType,
   load_city: optionalString,
   unload_city: optionalString,
@@ -102,9 +108,9 @@ export const parseAuctionListSearch = (input: unknown): AuctionListSearchParams 
 
 export const toAuctionListQuery = (search: AuctionListSearchParams) => ({
   cargoNum: search.cargo_num,
-  status: search.status,
-  statuses: search.statuses,
-  aucType: search.auc_type,
+  status: search.status as AuctionStatus | undefined,
+  statuses: search.statuses as AuctionStatus[] | undefined,
+  aucType: search.auc_type as AuctionType | undefined,
   loadCity: search.load_city,
   unloadCity: search.unload_city,
   loadDateFrom: search.load_date_from,
