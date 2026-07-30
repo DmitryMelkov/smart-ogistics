@@ -6,8 +6,9 @@ import { useSnackbar } from 'notistack';
 import { useForm } from 'react-hook-form';
 
 import { auctionKeys, fetchAuctionDetail, placeAuctionBet } from '@entities/auction/api/auctionApi';
-import { formatMoney } from '@entities/auction/lib/labels';
+import { formatMoney, formatMoneyPair } from '@entities/auction/lib/labels';
 import { createBetFormSchema, type BetFormValues } from '@features/place-bet/model/betFormSchema';
+import { ApiError } from '@shared/api/http';
 import { ContentSkeleton } from '@shared/ui/ContentSkeleton.component';
 import { ErrorState } from '@shared/ui/ErrorState.component';
 import { RouterButton } from '@shared/ui/RouterButton.component';
@@ -28,15 +29,15 @@ export const PlaceBetForm = ({ auctionUuid }: PlaceBetFormProps) => {
 
   const auction = detailQuery.data;
   const schema = createBetFormSchema({
-    minPrice: auction?.minPrice ?? null,
-    maxPrice: auction?.maxPrice ?? null,
-    betStep: auction?.betStep ?? 1,
+    minPrice: auction?.minPrice.withVat ?? null,
+    maxPrice: auction?.maxPrice.withVat ?? null,
+    betStep: auction?.betStep.withVat ?? 1,
   });
 
   const form = useForm<BetFormValues>({
     resolver: zodResolver(schema),
     values: {
-      price: auction?.availablePrice ?? auction?.currentPrice ?? 0,
+      price: auction?.availablePrice.withVat ?? auction?.currentPrice ?? 0,
     },
   });
 
@@ -50,9 +51,9 @@ export const PlaceBetForm = ({ auctionUuid }: PlaceBetFormProps) => {
         params: { auctionUuid },
       });
     },
-    onError: (error: Error & { status?: number }) => {
-      if (error.status === 422) {
-        enqueueSnackbar('Ошибка валидации ставки (422)', { variant: 'error' });
+    onError: (error: Error) => {
+      if (error instanceof ApiError && error.status === 422) {
+        enqueueSnackbar(error.message || 'Ошибка валидации ставки (422)', { variant: 'error' });
         return;
       }
       enqueueSnackbar(error.message || 'Не удалось сделать ставку', { variant: 'error' });
@@ -77,7 +78,7 @@ export const PlaceBetForm = ({ auctionUuid }: PlaceBetFormProps) => {
   if (!auction.canSetBet) {
     return (
       <Stack spacing={2}>
-        <Alert severity="warning">Ставка недоступна: `trading.can_set_bet = false`.</Alert>
+        <Alert severity="warning">Ставка по этому аукциону сейчас недоступна.</Alert>
         <RouterButton to="/auctions/$auctionUuid" params={{ auctionUuid }} variant="outlined">
           К карточке
         </RouterButton>
@@ -96,17 +97,18 @@ export const PlaceBetForm = ({ auctionUuid }: PlaceBetFormProps) => {
           {auction.hasMyBet ? 'Изменить ставку' : 'Сделать ставку'}
         </Typography>
         <Typography color="text.secondary">
-          {auction.cargoNum}: доступная цена{' '}
-          {auction.availablePrice != null ? formatMoney(auction.availablePrice) : '—'}, шаг{' '}
-          {formatMoney(auction.betStep)}
+          {auction.cargoNum}: доступная{' '}
+          {formatMoneyPair(auction.availablePrice.withVat, auction.availablePrice.noVat)}, шаг{' '}
+          {formatMoney(auction.betStep.withVat)}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          min {auction.minPrice ?? '—'} · max {auction.maxPrice ?? '—'}
+          min {formatMoneyPair(auction.minPrice.withVat, auction.minPrice.noVat)} · max{' '}
+          {formatMoneyPair(auction.maxPrice.withVat, auction.maxPrice.noVat)}
         </Typography>
       </Stack>
 
       <TextField
-        label="Цена ставки"
+        label="Цена ставки (с НДС)"
         type="number"
         {...form.register('price')}
         error={Boolean(form.formState.errors.price)}

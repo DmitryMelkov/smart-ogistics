@@ -20,7 +20,7 @@ SPA для работы с грузовыми аукционами (тестов
 - MSW (моки соответствуют OpenAPI)
 - Feature-Sliced Design
 - Zustand — точечный клиентский UI-state
-- MUI v7 — UI (паттерн как в alarta.pl / alarta.workforce.pl)
+- MUI v7 — UI-kit
 - Компоненты React: суффикс `*.component.tsx`
 
 ## Карта Проекта (FSD)
@@ -43,7 +43,7 @@ SPA для работы с грузовыми аукционами (тестов
 
 ## API
 
-Источник правды: `openapi.auctions.v0.json` (добавить в репо, когда будет доступен).
+Источник правды: `public/openapi.auctions.v0.json`.
 
 Endpoints:
 
@@ -69,7 +69,7 @@ Backend не пишем. MSW-store должен реально менять со
 
 ## Frontend Baseline v2026-06-11
 
-Базовый code style совпадает по смыслу с alarta.pl / alarta.workforce.pl, адаптирован под стек ТЗ.
+Базовый code style под стек ТЗ (React/MUI/FSD).
 
 - Сначала читать существующий слой FSD, theme, API-клиент. Новый стиль — только если совпадает с локальным паттерном или явно нужен.
 - Компоненты держать небольшими. Страница (`pages`) — orchestration; логика — в `features` / `entities` / `shared`.

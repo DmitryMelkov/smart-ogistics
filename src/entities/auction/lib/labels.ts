@@ -1,38 +1,75 @@
 import type { AuctionStatus, AuctionType, TradingStatus } from '@entities/auction/model';
 
 export const AUCTION_TYPE_LABELS: Record<AuctionType, string> = {
-  Request: 'Request',
-  Up: 'Up',
-  Down: 'Down',
-  FixPrice: 'FixPrice',
+  Request: 'Заявочный',
+  Up: 'На повышение',
+  Down: 'На понижение',
+  FixPrice: 'Фикс. цена',
+  Unknown: 'Неизвестно',
 };
 
 export const AUCTION_STATUS_LABELS: Record<AuctionStatus, string> = {
-  draft: 'Черновик',
-  active: 'Активен',
-  finished: 'Завершён',
-  cancelled: 'Отменён',
-  waiting: 'Ожидание',
+  Planning: 'Планирование',
+  Auction: 'Торги',
+  DeterminateWinner: 'Определение победителя',
+  WaitDeal: 'Ожидание сделки',
+  InProgress: 'В работе',
+  Finished: 'Завершён',
+  Stopped: 'Остановлен',
+  Canceled: 'Отменён',
+  Unknown: 'Неизвестно',
 };
 
 export const TRADING_STATUS_LABELS: Record<TradingStatus, string> = {
-  none: 'Нет участия',
-  leading: 'Leading',
-  losing: 'Losing',
-  winner: 'Winner',
-  outbid: 'Перебит',
-  participating: 'Участвую',
+  NotParticipating: 'Не участвую',
+  Leading: 'Лидирую',
+  Losing: 'Перебит',
+  OnPending: 'Ожидание',
+  Confirmed: 'Подтверждён',
+  ChoosingWinner: 'Выбор победителя',
+  Winner: 'Победитель',
+  Accepted: 'Принят',
+  Unknown: 'Неизвестно',
 };
 
-export const formatMoney = (value: number) =>
-  new Intl.NumberFormat('ru-RU', {
+/** Статусы для фильтров UI (без Unknown). */
+export const FILTERABLE_AUCTION_STATUSES = [
+  'Planning',
+  'Auction',
+  'DeterminateWinner',
+  'WaitDeal',
+  'InProgress',
+  'Finished',
+  'Stopped',
+  'Canceled',
+] as const satisfies readonly AuctionStatus[];
+
+export const FILTERABLE_AUCTION_TYPES = [
+  'Request',
+  'Up',
+  'Down',
+  'FixPrice',
+] as const satisfies readonly AuctionType[];
+
+export const formatMoney = (value: number | null | undefined) => {
+  if (value == null || Number.isNaN(value)) {
+    return '—';
+  }
+  return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: 'RUB',
     maximumFractionDigits: 0,
   }).format(value);
+};
 
-export const formatDate = (value: string) => {
-  const date = new Date(`${value}T00:00:00`);
+export const formatMoneyPair = (withVat: number | null, noVat: number | null) =>
+  `${formatMoney(withVat)} / ${formatMoney(noVat)} без НДС`;
+
+export const formatDate = (value: string | null | undefined) => {
+  if (!value) {
+    return '—';
+  }
+  const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
     return value;
   }

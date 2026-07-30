@@ -7,7 +7,7 @@ import {
   AUCTION_TYPE_LABELS,
   TRADING_STATUS_LABELS,
   formatDate,
-  formatMoney,
+  formatMoneyPair,
 } from '@entities/auction/lib/labels';
 import { AUCTION_LIST_SEARCH_DEFAULTS } from '@features/auction-filters/model/searchParamsSchema';
 import { ContentSkeleton } from '@shared/ui/ContentSkeleton.component';
@@ -79,9 +79,22 @@ export const AuctionDetailsWidget = ({ auctionUuid }: AuctionDetailsWidgetProps)
         <Typography variant="h6">Организатор</Typography>
         <Typography>{auction.organizerName}</Typography>
         {showContacts ? (
-          <Typography variant="body2" color="text.secondary">
-            {auction.contactName ?? 'Контакт скрыт'} · {auction.contactPhone ?? '—'}
-          </Typography>
+          auction.contacts.length > 0 ? (
+            auction.contacts.map((contact, index) => (
+              <Typography
+                key={`${contact.phone ?? 'c'}-${index}`}
+                variant="body2"
+                color="text.secondary"
+              >
+                {contact.name ?? 'Контакт'} · {contact.phone ?? '—'}
+                {contact.email ? ` · ${contact.email}` : ''}
+              </Typography>
+            ))
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              Контакты не указаны
+            </Typography>
+          )
         ) : (
           <Typography variant="body2" color="text.secondary">
             Контакты скрыты условиями аукциона.
@@ -92,10 +105,13 @@ export const AuctionDetailsWidget = ({ auctionUuid }: AuctionDetailsWidgetProps)
       <Stack spacing={1}>
         <Typography variant="h6">Маршрут</Typography>
         {auction.points.map((point) => (
-          <Typography key={point.id} variant="body2">
-            {point.type}: {point.city}
+          <Typography key={`${point.rowNum}-${point.opType}`} variant="body2">
+            {point.opType}: {point.city}
             {showContacts && point.address ? ` · ${point.address}` : ''}
             {point.dateFrom ? ` · ${formatDate(point.dateFrom)}` : ''}
+            {showContacts && point.contactName
+              ? ` · ${point.contactName} ${point.contactPhone ?? ''}`
+              : ''}
           </Typography>
         ))}
       </Stack>
@@ -103,41 +119,42 @@ export const AuctionDetailsWidget = ({ auctionUuid }: AuctionDetailsWidgetProps)
       <Stack spacing={1}>
         <Typography variant="h6">Груз и ТС</Typography>
         <Typography>
-          {auction.cargoName}: {auction.cargoWeightTons} т / {auction.cargoVolumeM3} м³ /{' '}
-          {auction.bodyType}
+          {auction.cargoName}: {auction.cargoWeightTons ?? '—'} т / {auction.cargoVolumeM3 ?? '—'}{' '}
+          м³ / {auction.bodyType ?? '—'}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {auction.vehicleRequirements}
+          {auction.vehicleRequirements || 'Требования к ТС не указаны'}
         </Typography>
       </Stack>
 
       <Stack spacing={1}>
         <Typography variant="h6">Оплата и торги</Typography>
-        <Typography variant="body2">{auction.paymentTerms}</Typography>
+        <Typography variant="body2">{auction.paymentTerms || '—'}</Typography>
         {showPrice ? (
           <>
             <Typography>
-              Текущая: {formatMoney(auction.currentPrice)}
-              {auction.availablePrice != null
-                ? ` · доступная: ${formatMoney(auction.availablePrice)}`
-                : ''}
+              Текущая: {formatMoneyPair(auction.currentPrice, auction.currentPriceNoVat)}
+            </Typography>
+            <Typography variant="body2">
+              Доступная:{' '}
+              {formatMoneyPair(auction.availablePrice.withVat, auction.availablePrice.noVat)}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              min {auction.minPrice ?? '—'} / max {auction.maxPrice ?? '—'} / шаг{' '}
-              {formatMoney(auction.betStep)}
+              min {formatMoneyPair(auction.minPrice.withVat, auction.minPrice.noVat)} · max{' '}
+              {formatMoneyPair(auction.maxPrice.withVat, auction.maxPrice.noVat)} · шаг{' '}
+              {formatMoneyPair(auction.betStep.withVat, auction.betStep.noVat)}
             </Typography>
           </>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            Цена скрыта (`no_view_cargo_price`).
+            Цена скрыта организатором.
           </Typography>
         )}
         <Typography variant="body2">
-          Моя ставка: {auction.myBetPrice != null ? formatMoney(auction.myBetPrice) : 'нет'}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          can_set_bet: {auction.canSetBet ? 'да' : 'нет'} · hide_bets_history:{' '}
-          {auction.hideBetsHistory ? 'да' : 'нет'}
+          Моя ставка:{' '}
+          {auction.myBetPriceWithVat != null || auction.myBetPrice != null
+            ? formatMoneyPair(auction.myBetPriceWithVat ?? auction.myBetPrice, auction.myBetPrice)
+            : 'нет'}
         </Typography>
       </Stack>
     </Stack>

@@ -19,7 +19,7 @@ type AuctionCardProps = {
 };
 
 const resolvePrimaryAction = (auction: AuctionListItem) => {
-  if (auction.status !== 'active' || !auction.isAvailable) {
+  if (!auction.isAvailable || !auction.canSetBet) {
     return { label: 'Недоступно', disabled: true, to: null as null };
   }
   if (auction.hasMyBet) {
@@ -68,15 +68,20 @@ export const AuctionCard = ({ auction }: AuctionCardProps) => {
           Погрузка {formatDate(auction.loadDate)} · Выгрузка {formatDate(auction.unloadDate)}
         </Typography>
         <Typography variant="body2">
-          {auction.cargoName}: {auction.cargoWeightTons} т / {auction.cargoVolumeM3} м³ /{' '}
-          {auction.bodyType}
+          {auction.cargoName}: {auction.cargoWeightTons ?? '—'} т / {auction.cargoVolumeM3 ?? '—'}{' '}
+          м³ / {auction.bodyType ?? '—'}
         </Typography>
         <Typography>
-          {formatMoney(auction.currentPrice)} · {formatMoney(auction.pricePerKm)}/км · шаг{' '}
-          {formatMoney(auction.betStep)}
+          {formatMoney(auction.currentPrice)} / {formatMoney(auction.currentPriceNoVat)} без НДС
+          {auction.pricePerKm != null ? ` · ${formatMoney(auction.pricePerKm)}/км` : ''}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Моя ставка: {auction.hasMyBet ? 'есть' : 'нет'}
+          Моя ставка:{' '}
+          {auction.hasMyBet
+            ? auction.myLastBet != null
+              ? formatMoney(auction.myLastBet)
+              : 'есть'
+            : 'нет'}
         </Typography>
 
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -103,14 +108,6 @@ export const AuctionCard = ({ auction }: AuctionCardProps) => {
               {action.label}
             </Button>
           )}
-          <RouterButton
-            to="/auctions/$auctionUuid/bets"
-            params={{ auctionUuid: auction.uuid }}
-            variant="text"
-            size="small"
-          >
-            Смотреть ставки
-          </RouterButton>
         </Stack>
       </Stack>
     </AuctionCardRoot>
